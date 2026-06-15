@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>あなただけのダイエットナビ</title>
+<style>
+:root{--p:#4F8EF7;--pl:#EBF2FF;--ac:#FF7043;--acl:#FFF0EC;--g:#43A884;--gl:#E8F7F2;--y:#F5A623;--yl:#FFF8EC;--pu:#8A6BBE;--pul:#F0ECFA;--bg:#F5F7FA;--card:#fff;--tx:#1A1A2E;--ts:#6B7280;--bd:#E5E7EB;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.7;}
+header{background:linear-gradient(135deg,#4F8EF7,#6C63FF);color:#fff;padding:36px 20px 28px;text-align:center;}
+header .app-name{font-size:11px;font-weight:700;letter-spacing:.15em;opacity:.85;margin-bottom:8px;}
+header h1{font-size:clamp(20px,5vw,28px);font-weight:800;margin-bottom:8px;}
+header p{font-size:13px;opacity:.85;max-width:480px;margin:0 auto;}
+.step-nav{display:flex;justify-content:center;padding:14px 20px;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.sn-dot{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;max-width:80px;}
+.sn-dot .dot{width:32px;height:32px;border-radius:50%;background:var(--bd);color:var(--ts);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.sn-dot.active .dot{background:var(--p);color:#fff;box-shadow:0 0 0 4px var(--pl);}
+.sn-dot.done .dot{background:var(--g);color:#fff;}
+.sn-dot .lbl{font-size:10px;color:var(--ts);text-align:center;line-height:1.3;}
+.sn-dot.active .lbl{color:var(--p);font-weight:700;}
+.sn-line{flex:1;height:2px;background:var(--bd);align-self:center;margin-bottom:18px;max-width:30px;transition:background .3s;}
+.sn-line.done{background:var(--g);}
+main{max-width:680px;margin:0 auto;padding:24px 16px 80px;}
+.pg{display:none;}
+.pg.active{display:block;animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);padding:24px;margin-bottom:20px;}
+.ct{font-size:18px;font-weight:800;margin-bottom:6px;}
+.cs{font-size:13px;color:var(--ts);margin-bottom:20px;}
+.st{font-size:11px;font-weight:700;color:var(--ts);text-transform:uppercase;letter-spacing:.1em;margin:20px 0 10px;}
+.qb{margin-bottom:22px;}
+.qt{font-size:15px;font-weight:700;margin-bottom:10px;line-height:1.5;}
+.qo-wrap{display:flex;flex-direction:column;gap:8px;}
+.qo{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;border:2px solid var(--bd);background:#fff;cursor:pointer;transition:all .2s;font-size:14px;}
+.qo:hover{border-color:var(--p);background:var(--pl);}
+.qo.sel{border-color:var(--p);background:var(--pl);font-weight:600;color:var(--p);}
+.oi{font-size:20px;flex-shrink:0;}
+.type-box{border-radius:16px;padding:20px;margin-bottom:20px;border:2px solid transparent;}
+.type-box.tA{background:var(--acl);border-color:#FFCCBC;}
+.type-box.tB{background:var(--gl);border-color:#B2DFDB;}
+.type-box.tC{background:var(--yl);border-color:#FFE0B2;}
+.type-box.tD{background:var(--pul);border-color:#D1C4E9;}
+.tbadge{display:inline-block;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;margin-bottom:10px;}
+.tA .tbadge{background:var(--ac);color:#fff;}
+.tB .tbadge{background:var(--g);color:#fff;}
+.tC .tbadge{background:var(--y);color:#fff;}
+.tD .tbadge{background:var(--pu);color:#fff;}
+.tname{font-size:20px;font-weight:800;margin-bottom:8px;}
+.tdesc{font-size:13px;color:var(--ts);line-height:1.7;}
+.fg{margin-bottom:16px;}
+.fl{font-size:13px;font-weight:700;color:var(--ts);margin-bottom:6px;display:block;}
+.fi{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--bd);font-size:16px;background:#fff;color:var(--tx);transition:border .2s;}
+.fi:focus{outline:none;border-color:var(--p);background:var(--pl);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.rg{display:flex;gap:10px;}
+.rb{flex:1;padding:10px;border-radius:10px;border:2px solid var(--bd);background:#fff;text-align:center;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;}
+.rb.sel{border-color:var(--p);background:var(--pl);color:var(--p);}
+.gb{padding:10px 14px;border-radius:10px;border:2px solid var(--bd);background:#fff;text-align:center;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;line-height:1.4;}
+.gb.sel{border-color:var(--p);background:var(--pl);color:var(--p);}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.cb{border-radius:12px;padding:16px;text-align:center;}
+.cb.cal{background:var(--acl);}
+.cb.pro{background:var(--pl);}
+.cb.fat{background:var(--yl);}
+.cb.car{background:var(--gl);}
+.cbl{font-size:11px;font-weight:700;color:var(--ts);margin-bottom:4px;}
+.cbv{font-size:clamp(22px,5vw,30px);font-weight:800;line-height:1;}
+.cbu{font-size:12px;color:var(--ts);margin-top:2px;}
+.cb.cal .cbv{color:var(--ac);}
+.cb.pro .cbv{color:var(--p);}
+.cb.fat .cbv{color:var(--y);}
+.cb.car .cbv{color:var(--g);}
+.mc{background:var(--bg);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.mt{font-size:13px;font-weight:700;color:var(--ts);margin-bottom:8px;}
+.mi{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:4px 12px;font-size:12px;}
+.ht{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;}
+.htb{flex-shrink:0;padding:8px 16px;border-radius:20px;border:2px solid var(--bd);font-size:13px;font-weight:600;cursor:pointer;background:#fff;transition:all .2s;}
+.htb.active{background:var(--p);border-color:var(--p);color:#fff;}
+.hc{display:none;}
+.hc.active{display:block;}
+.hi{display:flex;gap:12px;padding:14px;border-radius:12px;background:var(--bg);margin-bottom:10px;align-items:flex-start;}
+.hic{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hit strong{display:block;font-size:14px;font-weight:700;margin-bottom:3px;}
+.hit span{font-size:13px;color:var(--ts);line-height:1.6;}
+.tod{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;background:var(--bg);margin-bottom:8px;cursor:pointer;transition:background .2s;}
+.tod:hover{background:#E8F0FE;}
+.tod.done{background:var(--gl);}
+.tchk{flex-shrink:0;width:22px;height:22px;border-radius:6px;border:2px solid var(--bd);background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s;margin-top:1px;}
+.tod.done .tchk{background:var(--g);border-color:var(--g);color:#fff;}
+.tod.done .tlbl{text-decoration:line-through;color:var(--ts);}
+.tlbl{font-size:13.5px;line-height:1.6;flex:1;}
+.tfreq{flex-shrink:0;font-size:10px;font-weight:700;color:var(--ts);background:var(--bd);border-radius:20px;padding:2px 8px;margin-top:3px;white-space:nowrap;}
+.tsec{margin-bottom:20px;}
+.tsech{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.tsect{font-size:14px;font-weight:700;}
+.rw{display:flex;justify-content:center;margin:16px 0;}
+.rc{position:relative;display:inline-block;}
+.rw svg{transform:rotate(-90deg);}
+.rcen{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.rpct{font-size:24px;font-weight:800;color:var(--p);}
+.rlbl{font-size:11px;color:var(--ts);}
+.btn{display:block;width:100%;padding:15px;border-radius:12px;font-size:16px;font-weight:700;border:none;cursor:pointer;transition:all .2s;}
+.btn-p{background:linear-gradient(135deg,#4F8EF7,#6C63FF);color:#fff;}
+.btn-p:hover{opacity:.9;}
+.btn-p:active{transform:scale(.98);}
+.btn-s{background:var(--bg);color:var(--p);border:2px solid var(--p);}
+.btn:disabled{background:var(--bd);color:var(--ts);cursor:not-allowed;transform:none;}
+.done-banner{background:linear-gradient(135deg,var(--g),#2E7D32);color:#fff;border-radius:16px;padding:32px 24px;text-align:center;margin-bottom:20px;}
+.done-banner h2{font-size:22px;margin-bottom:8px;}
+.done-banner p{font-size:13px;opacity:.9;}
+.info{background:var(--pl);border-left:4px solid var(--p);border-radius:8px;padding:12px 14px;font-size:13px;color:#3A5FBF;margin-bottom:16px;line-height:1.6;}
+footer{text-align:center;padding:20px;font-size:12px;color:var(--ts);}
+@media(max-width:480px){main{padding:16px 12px 80px;}.card{padding:18px 16px;}.frow{grid-template-columns:1fr;}.cg{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="app-name">🥗 Diet Navi</div>
+  <h1>あなただけのダイエットナビ</h1>
+  <p>4ステップで、あなたに合った方法を見つけよう</p>
+</header>
+
+<div class="step-nav">
+  <div class="sn-dot active" id="nav1"><div class="dot">1</div><div class="lbl">タイプ<br>診断</div></div>
+  <div class="sn-line" id="ln1"></div>
+  <div class="sn-dot" id="nav2"><div class="dot">2</div><div class="lbl">カロリー<br>計算</div></div>
+  <div class="sn-line" id="ln2"></div>
+  <div class="sn-dot" id="nav3"><div class="dot">3</div><div class="lbl">継続<br>ヒント</div></div>
+  <div class="sn-line" id="ln3"></div>
+  <div class="sn-dot" id="nav4"><div class="dot">4</div><div class="lbl">やること<br>リスト</div></div>
+</div>
+
+<main>
+
+<!-- PAGE 1 -->
+<div class="pg active" id="pg1">
+<div class="card">
+  <div class="ct">🔍 あなたのタイプを診断</div>
+  <div class="cs">5つの質問に答えるだけで、あなたに合ったダイエット法がわかります</div>
+
+  <div class="qb">
+    <div class="qt">Q1. 今まで一番やりがちだったダイエット法は？</div>
+    <div class="qo-wrap">
+      <div class="qo" onclick="selQ(this,'q1','a')"><span class="oi">🍚</span>ごはんや炭水化物を抜いた</div>
+      <div class="qo" onclick="selQ(this,'q1','b')"><span class="oi">🏋️</span>とにかく運動を頑張った</div>
+      <div class="qo" onclick="selQ(this,'q1','c')"><span class="oi">📊</span>カロリーを細かく計算した</div>
+      <div class="qo" onclick="selQ(this,'q1','d')"><span class="oi">🌿</span>特定の食材・方法だけを試した</div>
+    </div>
+  </div>
+
+  <div class="qb">
+    <div class="qt">Q2. ダイエットで一番つらいのは？</div>
+    <div class="qo-wrap">
+      <div class="qo" onclick="selQ(this,'q2','a')"><span class="oi">🍫</span>甘いもの・お菓子の誘惑</div>
+      <div class="qo" onclick="selQ(this,'q2','b')"><span class="oi">😴</span>疲れや忙しさで続かない</div>
+      <div class="qo" onclick="selQ(this,'q2','c')"><span class="oi">📉</span>数字が動かない停滞期</div>
+      <div class="qo" onclick="selQ(this,'q2','d')"><span class="oi">🍽️</span>外食や付き合いで崩れる</div>
+    </div>
+  </div>
+
+  <div class="qb">
+    <div class="qt">Q3. 自分の食生活として一番当てはまるのは？</div>
+    <div class="qo-wrap">
+      <div class="qo" onclick="selQ(this,'q3','a')"><span class="oi">🌙</span>夜に食べすぎてしまう</div>
+      <div class="qo" onclick="selQ(this,'q3','b')"><span class="oi">⏩</span>食べる速度がとても速い</div>
+      <div class="qo" onclick="selQ(this,'q3','c')"><span class="oi">🕐</span>食事の時間が不規則</div>
+      <div class="qo" onclick="selQ(this,'q3','d')"><span class="oi">🧁</span>間食・お菓子が習慣化している</div>
+    </div>
+  </div>
+
+  <div class="qb">
+    <div class="qt">Q4. 普段の活動量は？</div>
+    <div class="qo-wrap">
+      <div class="qo" onclick="selQ(this,'q4','a')"><span class="oi">🪑</span>ほぼ座り仕事・あまり動かない</div>
+      <div class="qo" onclick="selQ(this,'q4','b')"><span class="oi">🚶</span>歩くことは多め（外回り・立ち仕事）</div>
+      <div class="qo" onclick="selQ(this,'q4','c')"><span class="oi">🚴</span>週2〜3回は運動している</div>
+      <div class="qo" onclick="selQ(this,'q4','d')"><span class="oi">🏃</span>ほぼ毎日体を動かしている</div>
+    </div>
+  </div>
+
+  <div class="qb">
+    <div class="qt">Q5. ダイエットに対するスタンスは？</div>
+    <div class="qo-wrap">
+      <div class="qo" onclick="selQ(this,'q5','a')"><span class="oi">🔥</span>短期間で結果を出したい</div>
+      <div class="qo" onclick="selQ(this,'q5','b')"><span class="oi">🐢</span>ゆっくりでいいから確実に痩せたい</div>
+      <div class="qo" onclick="selQ(this,'q5','c')"><span class="oi">🔄</span>リバウンドを繰り返しているので根本から変えたい</div>
+      <div class="qo" onclick="selQ(this,'q5','d')"><span class="oi">✨</span>見た目をスッキリさせたい（数字より体型）</div>
+    </div>
+  </div>
+
+  <button class="btn btn-p" id="diagBtn" onclick="diagnose()" disabled>診断する →</button>
+</div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="pg" id="pg2">
+  <div id="typeBox"></div>
+  <div class="card">
+    <div class="ct">⚡ 必要カロリーを計算</div>
+    <div class="cs">身体情報を入力して、1日の目標を自動で算出します</div>
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">年齢</label>
+        <input class="fi" type="number" id="age" placeholder="例：30" min="10" max="90"/>
+      </div>
+      <div class="fg">
+        <label class="fl">性別</label>
+        <div class="rg">
+          <div class="rb" id="rbM" onclick="selGender('male')">男性</div>
+          <div class="rb" id="rbF" onclick="selGender('female')">女性</div>
+        </div>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">身長（cm）</label>
+        <input class="fi" type="number" id="height" placeholder="例：160" min="100" max="230"/>
+      </div>
+      <div class="fg">
+        <label class="fl">体重（kg）</label>
+        <input class="fi" type="number" id="weight" placeholder="例：60" min="30" max="200"/>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">活動レベル</label>
+      <select class="fi" id="activity">
+        <option value="1.2">ほぼ座り仕事（運動なし）</option>
+        <option value="1.375">軽い運動（週1〜2回）</option>
+        <option value="1.55">適度な運動（週3〜5回）</option>
+        <option value="1.725">ハードな運動（週6〜7回）</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">ペース目標</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="gb" id="gSlow" onclick="selGoal('slow')">ゆっくり<br><small style="font-weight:400">−0.3kg/週</small></div>
+        <div class="gb" id="gMid" onclick="selGoal('mid')">標準<br><small style="font-weight:400">−0.5kg/週</small></div>
+        <div class="gb" id="gFast" onclick="selGoal('fast')">しっかり<br><small style="font-weight:400">−0.75kg/週</small></div>
+      </div>
+    </div>
+    <button class="btn btn-p" onclick="calcCal()">計算する →</button>
+  </div>
+
+  <div class="card" id="calcRes" style="display:none;">
+    <div class="ct">📊 1日の目標数値</div>
+    <div class="cg">
+      <div class="cb cal"><div class="cbl">目標カロリー</div><div class="cbv" id="rCal">—</div><div class="cbu">kcal</div></div>
+      <div class="cb pro"><div class="cbl">たんぱく質</div><div class="cbv" id="rP">—</div><div class="cbu">g</div></div>
+      <div class="cb fat"><div class="cbl">脂質</div><div class="cbv" id="rF">—</div><div class="cbu">g</div></div>
+      <div class="cb car"><div class="cbl">炭水化物</div><div class="cbv" id="rC">—</div><div class="cbu">g</div></div>
+    </div>
+    <div class="info" id="calNote"></div>
+    <div class="st">🍽️ 1食あたりの目安（3食均等）</div>
+    <div class="mc"><div class="mt">🌅 朝食</div><div class="mi" id="mAM"></div></div>
+    <div class="mc"><div class="mt">☀️ 昼食</div><div class="mi" id="mLU"></div></div>
+    <div class="mc"><div class="mt">🌙 夕食</div><div class="mi" id="mDI"></div></div>
+    <button class="btn btn-p" style="margin-top:16px;" onclick="goP(3)">継続のコツを見る →</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="pg" id="pg3">
+<div class="card">
+  <div class="ct">🔑 継続するためのコツ</div>
+  <div class="cs">4つの視点から、あなたに合った方法を選ぼう</div>
+  <div class="ht">
+    <div class="htb active" onclick="swTab(this,'hFood')">🍱 食事</div>
+    <div class="htb" onclick="swTab(this,'hEnv')">🏠 環境</div>
+    <div class="htb" onclick="swTab(this,'hMove')">🚶 動き</div>
+    <div class="htb" onclick="swTab(this,'hMind')">🧠 マインド</div>
+  </div>
+  <div class="hc active" id="hFood">
+    <div class="hi"><div class="hic">🍚</div><div class="hit"><strong>ご飯は抜かない</strong><span>炭水化物を抜くと夜の爆食いを招きます。毎食お茶碗1杯はしっかり食べましょう。</span></div></div>
+    <div class="hi"><div class="hic">🥩</div><div class="hit"><strong>たんぱく質を先に食べる</strong><span>肉・魚・卵・豆腐を最初に食べると満腹感が持続し、間食が自然に減ります。</span></div></div>
+    <div class="hi"><div class="hic">🧂</div><div class="hit"><strong>揚げ物・スナックの頻度を減らす</strong><span>「禁止」ではなく「週3→週1」に減らすだけ。小さな変化が大きな差になります。</span></div></div>
+    <div class="hi"><div class="hic">⏱️</div><div class="hit"><strong>よく噛んでゆっくり食べる</strong><span>満腹感は食べ始めて約15分後に届きます。一口ごとに箸を置く習慣が◎</span></div></div>
+  </div>
+  <div class="hc" id="hEnv">
+    <div class="hi"><div class="hic">👁️</div><div class="hit"><strong>お菓子を「見えない場所」へ</strong><span>目に入るだけで手が伸びます。引き出しの奥にしまうか買い置きをやめるだけで間食が激減します。</span></div></div>
+    <div class="hi"><div class="hic">🥗</div><div class="hit"><strong>冷蔵庫にすぐ食べられる食材を置く</strong><span>ゆでたまご・サラダチキン・カット野菜を常備すると、空腹時の選択が自然に変わります。</span></div></div>
+    <div class="hi"><div class="hic">🦷</div><div class="hit"><strong>食後すぐ歯を磨く</strong><span>「もう食事は終わり」という合図を脳に送ることで、だらだら食いを防げます。</span></div></div>
+    <div class="hi"><div class="hic">💧</div><div class="hit"><strong>水を1日1.5L飲む</strong><span>「空腹感」の正体が「喉の渇き」のことも。こまめな水分補給で偽の食欲を防ぎます。</span></div></div>
+  </div>
+  <div class="hc" id="hMove">
+    <div class="hi"><div class="hic">🪜</div><div class="hit"><strong>エレベーターより階段を使う</strong><span>特別な運動より「日常の動き」を増やす方が1日の消費カロリーへの影響が大きいです。</span></div></div>
+    <div class="hi"><div class="hic">🧍</div><div class="hit"><strong>電子レンジの待ち時間に動く</strong><span>かかと上げ・スクワット・壁プッシュ。隙間の1分を積み重ねるだけで効果が出ます。</span></div></div>
+    <div class="hi"><div class="hic">🚶</div><div class="hit"><strong>歩数を「今より＋1000歩」増やす</strong><span>1駅分歩く・少し遠いコンビニへ。高い目標ではなく「今より少しだけ」がコツです。</span></div></div>
+    <div class="hi"><div class="hic">📺</div><div class="hit"><strong>テレビ中・スマホ中に体を動かす</strong><span>ストレッチ・プランク・ながらスクワット。「運動の時間」を作るより生活に溶け込ませましょう。</span></div></div>
+  </div>
+  <div class="hc" id="hMind">
+    <div class="hi"><div class="hic">🎯</div><div class="hit"><strong>「毎日70点」を目標にする</strong><span>100点を目指すと1回の失敗で挫折します。70点を毎日続ける方が3ヶ月後に大きな差が出ます。</span></div></div>
+    <div class="hi"><div class="hic">📌</div><div class="hit"><strong>If-Thenルールを1つ作る</strong><span>「帰宅したら→まず水を1杯」のように先に決めておくと迷いがなくなります。</span></div></div>
+    <div class="hi"><div class="hic">😴</div><div class="hit"><strong>睡眠を最優先にする</strong><span>寝不足は食欲ホルモンを急増させます。24時までに布団に入るだけでダイエット効率が上がります。</span></div></div>
+    <div class="hi"><div class="hic">📈</div><div class="hit"><strong>体重より「行動」を記録する</strong><span>「今日3点セットを食べた」など行動の達成を記録するとモチベーションが長続きします。</span></div></div>
+  </div>
+  <div style="margin-top:24px;">
+    <button class="btn btn-p" onclick="goP(4)">やることリストを作成する →</button>
+  </div>
+</div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="pg" id="pg4">
+  <div class="card" style="text-align:center;">
+    <div class="ct">📋 あなたのやることリスト</div>
+    <div class="cs" id="todoLbl"></div>
+    <div class="rw">
+      <div class="rc">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#E5E7EB" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#4F8EF7" stroke-width="10"
+            stroke-dasharray="314" stroke-dashoffset="314" id="ring" stroke-linecap="round"/>
+        </svg>
+        <div class="rcen"><div class="rpct" id="rpct">0%</div><div class="rlbl">完了</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="todoCont"></div>
+  <div id="doneBanner" style="display:none;">
+    <div class="done-banner">
+      <div style="font-size:48px;margin-bottom:12px;">🎉</div>
+      <h2>今日のタスク完了！</h2>
+      <p>毎日続けることが、最大の近道です。<br>明日もこのリストを開いてみてください。</p>
+    </div>
+  </div>
+  <button class="btn btn-s" style="margin-top:8px;" onclick="resetTodo()">チェックをリセット</button>
+</div>
+
+</main>
+<footer>Diet Navi &copy; 2025 &nbsp;|&nbsp; あなたの理想の体型への最短ルート</footer>
+
+<script>
+var ANS = {};
+var GENDER = '';
+var GOAL = '';
+var UTYPE = '';
+var TODOS = [];
+
+/* ===== 診断 ===== */
+function selQ(el, key, val) {
+  var siblings = el.parentElement.querySelectorAll('.qo');
+  for (var i = 0; i < siblings.length; i++) {
+    siblings[i].classList.remove('sel');
+  }
+  el.classList.add('sel');
+  ANS[key] = val;
+  if (Object.keys(ANS).length >= 5) {
+    document.getElementById('diagBtn').disabled = false;
+  }
+}
+
+function diagnose() {
+  var sc = {A:0, B:0, C:0, D:0};
+  var a = ANS;
+  /* Q1 */
+  if(a.q1==='a') sc.A++;
+  else if(a.q1==='b') sc.B++;
+  else if(a.q1==='c') sc.C++;
+  else sc.D++;
+  /* Q2 */
+  if(a.q2==='a') sc.A++;
+  else if(a.q2==='b') sc.B++;
+  else if(a.q2==='c') sc.C++;
+  else sc.D++;
+  /* Q3 */
+  if(a.q3==='a'||a.q3==='d') sc.A++;
+  else if(a.q3==='b') sc.B++;
+  else sc.C++;
+  /* Q4 */
+  if(a.q4==='a') sc.A++;
+  else if(a.q4==='b'||a.q4==='c') sc.B++;
+  else sc.C++;
+  /* Q5 */
+  if(a.q5==='a') sc.A++;
+  else if(a.q5==='b'||a.q5==='c') sc.C++;
+  else sc.D++;
+
+  var best = 'A';
+  for (var k in sc) {
+    if (sc[k] > sc[best]) best = k;
+  }
+  UTYPE = best;
+
+  var types = {
+    A:{cls:'tA', badge:'🔥 食欲・衝動タイプ', name:'食欲に振り回されやすいタイプ',
+       desc:'お菓子や甘いものへの衝動が強く、ストレスや疲れで食べてしまいがちです。意志の強さで我慢しようとすると余計に爆食いしやすくなります。「環境を変える」「食べる順番を変える」など仕組みで対策するのが最も効果的です。'},
+    B:{cls:'tB', badge:'💪 運動頼みタイプ', name:'運動で消費しようとするタイプ',
+       desc:'食事より運動で痩せようとしがちです。しかし運動だけで消費できるカロリーには限界があります。食事の質を整えることと、日常の動き（NEAT）を増やすことを優先すると、無理なく体重が落ちていきます。'},
+    C:{cls:'tC', badge:'📊 停滞・継続タイプ', name:'頑張るが続かない・停滞するタイプ',
+       desc:'やる気があるときは頑張れるのに、停滞や忙しさで挫折してしまいます。完璧主義で一度崩れると全部やめてしまう傾向も。「毎日70点」の継続を目指し、If-T
