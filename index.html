@@ -390,4 +390,82 @@ function diagnose() {
     B:{cls:'tB', badge:'💪 運動頼みタイプ', name:'運動で消費しようとするタイプ',
        desc:'食事より運動で痩せようとしがちです。しかし運動だけで消費できるカロリーには限界があります。食事の質を整えることと、日常の動き（NEAT）を増やすことを優先すると、無理なく体重が落ちていきます。'},
     C:{cls:'tC', badge:'📊 停滞・継続タイプ', name:'頑張るが続かない・停滞するタイプ',
-       desc:'やる気があるときは頑張れるのに、停滞や忙しさで挫折してしまいます。完璧主義で一度崩れると全部やめてしまう傾向も。「毎日70点」の継続を目指し、If-T
+       desc:'やる気があるときは頑張れるのに、停滞や忙しさで挫折してしまいます。完璧主義で一度崩れると全部やめてしまう傾向も。「毎日70点」の継続を目指し、If-Then プランニングで「もし〇〇なら△△する」と決めておくと継続しやすくなります。'},
+      D:{cls:'tD', badge:'💜 継続・習慣タイプ', name:'コツコツ積み上げるタイプ',
+                desc:'小さな習慣を積み重ねることが得意で、無理なく続けられる方法を好みます。急激な変化より、日々の小さな改善を大切にしましょう。'}
+  };
+  var t = types[UTYPE];
+  document.getElementById('typeBox').className = 'type-box ' + t.cls;
+  document.getElementById('typeBadge').textContent = t.badge;
+  document.getElementById('typeName').textContent = t.name;
+  document.getElementById('typeDesc').textContent = t.desc;
+  document.getElementById('result1').style.display = 'block';
+  goP(2);
+}
+
+  function selGender(v) {
+      GENDER = v;
+      var btns = document.querySelectorAll('.rb');
+      btns.forEach(function(b){ b.classList.remove('sel'); });
+      event.target.classList.add('sel');
+  }
+
+  function selGoal(v) {
+      GOAL = v;
+      var btns = document.querySelectorAll('.gb');
+      btns.forEach(function(b){ b.classList.remove('sel'); });
+      event.target.classList.add('sel');
+  }
+
+  function calcCal() {
+      var age = parseInt(document.getElementById('age').value)||30;
+      var height = parseFloat(document.getElementById('height').value)||160;
+      var weight = parseFloat(document.getElementById('weight').value)||60;
+      var bmr = GENDER==='female'
+        ? 10*weight + 6.25*height - 5*age - 161
+            : 10*weight + 6.25*height - 5*age + 5;
+      var act = 1.55;
+      var tdee = Math.round(bmr * act);
+      var deficit = GOAL==='slow' ? 300 : GOAL==='fast' ? 600 : 450;
+      var target = tdee - deficit;
+      var protein = Math.round(weight * 1.6);
+      var fat = Math.round(target * 0.25 / 9);
+      var carb = Math.round((target - protein*4 - fat*9) / 4);
+      document.getElementById('calVal').textContent = target;
+      document.getElementById('proVal').textContent = protein + 'g';
+      document.getElementById('fatVal').textContent = fat + 'g';
+    document.getElementById('carVal').textContent = carb + 'g';
+      document.getElementById('calResult').style.display = 'block';
+  }
+
+  function goP(n) {
+      document.querySelectorAll('.pg').forEach(function(p){ p.classList.remove('active'); });
+      document.getElementById('pg'+n).classList.add('active');
+      document.querySelectorAll('.sn-dot').forEach(function(d,i){
+            d.classList.remove('active','done');
+            if(i+1 < n) d.classList.add('done');
+            else if(i+1 === n) d.classList.add('active');
+      });
+      document.querySelectorAll('.sn-line').forEach(function(l,i){
+            l.classList.toggle('done', i+1 < n);
+      });
+      window.scrollTo(0,0);
+  }
+
+  function swTab(el, id) {
+      document.querySelectorAll('.htb').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.hc').forEach(function(c){ c.classList.remove('active'); });
+      el.classList.add('active');
+      document.getElementById(id).classList.add('active');
+  }
+
+  function toggleTodo(el) {
+      el.classList.toggle('done');
+  }
+
+  function resetTodo() {
+      document.querySelectorAll('.tod').forEach(function(t){ t.classList.remove('done'); });
+  }
+
+  // init
+  goP(1);
